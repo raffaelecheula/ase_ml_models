@@ -590,7 +590,7 @@ def graph_preprocess(
     normalize_features: bool = True,
     scale_features: bool = True,
     use_edge_weights: bool = True,
-    stack_features: bool = True,
+    stack_features: bool = False,
     weight_neigh: float = 0.1,
     n_iter: int = 1,
     nan: float = 0.0,

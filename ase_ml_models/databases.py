@@ -15,8 +15,6 @@ def write_atoms_list_to_db(
     db_ase: Database,
     keys_store: list = [],
     keys_match: list = None,
-    fill_stress: bool = False,
-    fill_magmom: bool = False,
 ):
     """
     Write list of ASE Atoms to ASE database.
@@ -28,8 +26,6 @@ def write_atoms_list_to_db(
                 db_ase=db_ase,
                 keys_store=keys_store,
                 keys_match=keys_match,
-                fill_stress=fill_stress,
-                fill_magmom=fill_magmom,
             )
 
 # -------------------------------------------------------------------------------------
@@ -41,17 +37,10 @@ def write_atoms_to_db(
     db_ase: Database,
     keys_store: list = [],
     keys_match: list = None,
-    fill_stress: bool = False,
-    fill_magmom: bool = False,
 ):
     """
     Write ASE Atoms to ASE database.
     """
-    # Fill with zeros stress and magmoms.
-    if fill_stress and "stress" not in atoms.calc.results:
-        atoms.calc.results["stress"] = np.zeros(6)
-    if fill_magmom and "magmoms" not in atoms.calc.results:
-        atoms.calc.results["magmoms"] = np.zeros(len(atoms))
     # Get dictionary to store atoms.info into the columns of the db.
     if not keys_store and "keys_store" in atoms.info:
         keys_store = atoms.info["keys_store"]
@@ -85,6 +74,7 @@ def get_atoms_list_from_db(
         atoms.info = atoms_row.data
         atoms.info.update(atoms_row.key_value_pairs)
         atoms_list.append(atoms)
+    # Return list of atoms.
     return atoms_list
 
 # -------------------------------------------------------------------------------------
@@ -129,6 +119,23 @@ def get_atoms_most_stable(
         ):
             stable_dict[key] = atoms
     atoms_list = list(stable_dict.values())
+    # Return list of atoms.
+    return atoms_list
+
+# -------------------------------------------------------------------------------------
+# FILTER ATOMS LIST
+# -------------------------------------------------------------------------------------
+
+def filter_atoms_list(
+    atoms_list: list,
+    keys_dict: dict,
+) -> list:
+    """
+    Filter list of atoms following key rules.
+    """
+    for key, value in keys_dict.items():
+        atoms_list = [atoms for atoms in atoms_list if atoms.info[key] in value]
+    # Return list of atoms.
     return atoms_list
 
 # -------------------------------------------------------------------------------------

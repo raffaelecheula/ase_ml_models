@@ -98,7 +98,8 @@ def get_edges_list_from_connectivity(
     edges_list = []
     for aa, bb in np.argwhere(connectivity > 0):
         if bb > aa:
-            edges_list += [[int(aa), int(bb)]] * int(connectivity[aa, bb])
+            for _ in range(int(connectivity[aa, bb])):
+                edges_list += [(int(aa), int(bb))]
     return edges_list
 
 # -------------------------------------------------------------------------------------

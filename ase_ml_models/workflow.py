@@ -135,8 +135,8 @@ class Identity1Fold:
 
 def get_crossvalidator(
     crossval_name: str = None,
-    stratified: bool = None,
-    group: bool = None,
+    stratified: bool = False,
+    group: bool = False,
     n_splits: int = 5,
     random_state: int = 42,
     shuffle: bool = True
@@ -428,17 +428,17 @@ def update_ts_atoms(
         atoms.info["E_last"] = e_last
         atoms.info["ΔE_react"] = e_last - e_first
         # Update features.
+        atoms.info["features"] = np.array(atoms.info["features"])
         for key in ["E_first", "E_last", "ΔE_react"]:
             feat = features_key_dict[key] if features_key_dict is not None else key
             index = atoms.info["features_names"].index(feat)
-            features = np.array(atoms.info["features"])
-            features[:, index] = [atoms.info[key]] * len(atoms)
-            atoms.info["features"] = features
+            atoms.info["features"][:, index] = atoms.info[key]
         # Update average features.
-        #for key in ["E_first", "E_last", "ΔE_react"]:
-        #    feat = features_key_dict[key] if features_key_dict is not None else key
-        #    index = atoms.info["features_ave_names"].index(feat)
-        #    atoms.info["features_ave"][index] = atoms.info[key]
+        atoms.info["features_ave"] = np.array(atoms.info["features_ave"])
+        for key in ["E_first", "E_last", "ΔE_react"]:
+            feat = features_key_dict[key] if features_key_dict is not None else key
+            index = int(atoms.info["features_ave_names"].index(feat))
+            atoms.info["features_ave"][index] = atoms.info[key]
 
 # -------------------------------------------------------------------------------------
 # GET PREDICTION ERRORS
